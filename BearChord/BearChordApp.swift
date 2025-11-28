@@ -6,27 +6,38 @@
 //
 
 import SwiftUI
-import SwiftData
+import AVFoundation
 
 @main
 struct BearChordApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+    #if os(macOS)
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    #endif
 
+    init() {
+        // Configure Audio Session
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            try AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP, .allowAirPlay])
+            try AVAudioSession.sharedInstance().setActive(true)
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            print("Failed to configure audio session: \(error)")
         }
-    }()
-
+    }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(sharedModelContainer)
+        #if os(macOS)
+        .windowStyle(HiddenTitleBarWindowStyle()) // Cleaner look
+        #endif
     }
 }
+
+#if os(macOS)
+class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return true
+    }
+}
+#endif

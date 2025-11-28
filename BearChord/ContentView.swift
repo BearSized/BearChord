@@ -6,61 +6,62 @@
 //
 
 import SwiftUI
-import SwiftData
+import UniformTypeIdentifiers
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
-
+    @StateObject private var viewModel = BearChordViewModel()
+    
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
+        GeometryReader { geometry in
+            let isPortrait = geometry.size.height > geometry.size.width
+            let isSmallScreen = geometry.size.width < 600 // Treat all iPhones (Portrait) as small screen
+            let isPhoneLandscape = !isPortrait && geometry.size.height < 500 // Detect iPhone Landscape
+            
+            ZStack {
+                Color.white.ignoresSafeArea()
+                
+                if isPhoneLandscape {
+                    PhoneLandscapeLayout(
+                        viewModel: viewModel
+                    )
+                } else if isSmallScreen {
+                    PhonePortraitLayout(
+                        viewModel: viewModel,
+                        geometry: geometry,
+                        isSmallScreen: isSmallScreen
+                    )
+                } else {
+                    TabletLayoutView(
+                        viewModel: viewModel,
+                        geometry: geometry
+                    )
                 }
-                .onDelete(perform: deleteItems)
             }
-#if os(macOS)
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200)
-#endif
-            .toolbar {
-#if os(iOS)
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-#endif
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
+        }
+        // File Exporter
+        .sheet(isPresented: $viewModel.isShowingProjectList) {
+            SongListView(viewModel: viewModel)
         }
     }
+}
 
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
+// Helper for specific corner rounding
+struct RoundedCorner: Shape {
+    var radius: CGFloat = .infinity
+    var corners: UIRectCorner = .allCorners
+
+    func path(in rect: CGRect) -> Path {
+        let path = UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: CGSize(width: radius, height: radius))
+        return Path(path.cgPath)
     }
+}
 
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
-            }
-        }
+extension View {
+    func cornerRadius(_ radius: CGFloat, corners: UIRectCorner) -> some View {
+        clipShape(RoundedCorner(radius: radius, corners: corners))
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }

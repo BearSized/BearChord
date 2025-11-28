@@ -6,8 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		6C9907C42ED8755F005903F4 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6C9907C32ED8755F005903F4 /* AVFoundation.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		6C8EC94F2ED7CCC80021BABC /* BearChord.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BearChord.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6C9907C32ED8755F005903F4 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.1.sdk/System/Library/Frameworks/AVFoundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -36,6 +41,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6C9907C42ED8755F005903F4 /* AVFoundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -46,6 +52,7 @@
 			isa = PBXGroup;
 			children = (
 				6C8EC9512ED7CCC80021BABC /* BearChord */,
+				6C9907C22ED8755E005903F4 /* Frameworks */,
 				6C8EC9502ED7CCC80021BABC /* Products */,
 			);
 			sourceTree = "<group>";
@@ -56,6 +63,14 @@
 				6C8EC94F2ED7CCC80021BABC /* BearChord.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		6C9907C22ED8755E005903F4 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				6C9907C32ED8755F005903F4 /* AVFoundation.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
